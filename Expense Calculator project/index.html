@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BudgetWise - Modern, responsive personal finance dashboard to track income, manage expenses, monitor budgets, and visualize spending trends with interactive charts.">
+  <title>BudgetWise — Personal Budget Tracker</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./css/style.css">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- HEADER & NAVIGATION                                                       -->
+  <!-- ========================================================================= -->
+  <header class="app-header">
+    <div class="header-container">
+      <!-- Brand Logo -->
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="wallet-cards"></i>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">BudgetWise</h1>
+          <span class="brand-subtitle">Track. Understand. Improve.</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu" id="navMenu">
+        <a href="#dashboard" class="nav-link active" data-nav="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#analytics" class="nav-link" data-nav="analytics">
+          <i data-lucide="pie-chart"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#transactions" class="nav-link" data-nav="transactions">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+      </nav>
+
+      <!-- Header Controls -->
+      <div class="header-actions">
+        <!-- Current Month Badge -->
+        <div class="current-month-badge" id="currentMonthBadge" title="Current Active Month">
+          <i data-lucide="calendar"></i>
+          <span id="currentMonthText">August 2026</span>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+
+        <!-- Quick Add Transaction Primary CTA -->
+        <button id="openAddModalBtn" class="btn btn-primary btn-add-header">
+          <i data-lucide="plus"></i>
+          <span>Add Transaction</span>
+        </button>
+
+        <!-- Mobile Menu Hamburger -->
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-toggle" aria-label="Open Navigation Menu">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                                    -->
+  <!-- ========================================================================= -->
+  <main class="app-container">
+
+    <!-- ======================================================================= -->
+    <!-- DASHBOARD SECTION                                                       -->
+    <!-- ======================================================================= -->
+    <section id="dashboard" class="page-section active-section">
+      <!-- Section Header -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Financial Dashboard</h2>
+          <p class="section-subtitle">Real-time overview of your finances, budget performance, and recent activity.</p>
+        </div>
+        <div class="section-actions">
+          <button id="setBudgetQuickBtn" class="btn btn-secondary">
+            <i data-lucide="target"></i>
+            <span>Set Monthly Budget</span>
+          </button>
+          <button id="openAddModalDashboardBtn" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Summary Metric Cards Grid -->
+      <div class="summary-cards-grid">
+        <!-- 1. Total Balance Card -->
+        <div class="metric-card card-balance">
+          <div class="metric-card-header">
+            <span class="metric-label">Total Balance</span>
+            <div class="metric-icon-wrapper balance-icon">
+              <i data-lucide="wallet"></i>
+            </div>
+          </div>
+          <div class="metric-value-container">
+            <h3 class="metric-value" id="totalBalanceDisplay">₹0</h3>
+          </div>
+          <div class="metric-footer">
+            <span class="metric-badge" id="balanceStatusBadge">
+              <i data-lucide="trending-up"></i> Net Positive
+            </span>
+            <span class="metric-subtext">All time net savings</span>
+          </div>
+        </div>
+
+        <!-- 2. Total Income Card -->
+        <div class="metric-card card-income">
+          <div class="metric-card-header">
+            <span class="metric-label">Total Income</span>
+            <div class="metric-icon-wrapper income-icon">
+              <i data-lucide="arrow-down-left"></i>
+            </div>
+          </div>
+          <div class="metric-value-container">
+            <h3 class="metric-value" id="totalIncomeDisplay">₹0</h3>
+          </div>
+          <div class="metric-footer">
+            <span class="metric-badge income-badge">
+              <i data-lucide="arrow-up"></i> Total Inflow
+            </span>
+            <span class="metric-subtext" id="incomeCountDisplay">0 transactions</span>
+          </div>
+        </div>
+
+        <!-- 3. Total Expenses Card -->
+        <div class="metric-card card-expense">
+          <div class="metric-card-header">
+            <span class="metric-label">Total Expenses</span>
+            <div class="metric-icon-wrapper expense-icon">
+              <i data-lucide="arrow-up-right"></i>
+            </div>
+          </div>
+          <div class="metric-value-container">
+            <h3 class="metric-value" id="totalExpenseDisplay">₹0</h3>
+          </div>
+          <div class="metric-footer">
+            <span class="metric-badge expense-badge">
+              <i data-lucide="arrow-down"></i> Total Outflow
+            </span>
+            <span class="metric-subtext" id="expenseCountDisplay">0 transactions</span>
+          </div>
+        </div>
+
+        <!-- 4. Monthly Budget Card -->
+        <div class="metric-card card-budget" id="budgetCard">
+          <div class="metric-card-header">
+            <div class="budget-header-left">
+              <span class="metric-label">Monthly Budget</span>
+              <button class="btn-text-edit" id="editBudgetCardBtn" title="Change Budget Limit">
+                <i data-lucide="pencil"></i> Edit
+              </button>
+            </div>
+            <div class="metric-icon-wrapper budget-icon">
+              <i data-lucide="piggy-bank"></i>
+            </div>
+          </div>
+          
+          <div class="budget-metrics-row">
+            <div class="budget-stat">
+              <span class="stat-label">Budget</span>
+              <span class="stat-amount" id="budgetLimitDisplay">₹0</span>
+            </div>
+            <div class="budget-stat">
+              <span class="stat-label">Spent</span>
+              <span class="stat-amount" id="budgetSpentDisplay">₹0</span>
+            </div>
+            <div class="budget-stat">
+              <span class="stat-label">Remaining</span>
+              <span class="stat-amount" id="budgetRemainingDisplay">₹0</span>
+            </div>
+          </div>
+
+          <!-- Budget Progress Bar -->
+          <div class="budget-progress-container">
+            <div class="budget-progress-bar-bg">
+              <div class="budget-progress-fill" id="budgetProgressBar" style="width: 0%;"></div>
+            </div>
+            <div class="budget-progress-label">
+              <span id="budgetUsagePercent">0% used</span>
+              <span id="budgetStatusMessage" class="budget-status normal">On Track</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Two-Column Section: Smart Insights & Recent Transactions -->
+      <div class="dashboard-details-grid">
+        <!-- Smart Financial Insights -->
+        <div class="content-card insights-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-tag insights-tag">
+                <i data-lucide="sparkles"></i>
+              </div>
+              <div>
+                <h3 class="card-title">Smart Financial Insights</h3>
+                <p class="card-subtitle">Automated real-time analysis of your financial health</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="insights-list" id="insightsContainer">
+              <!-- Dynamically populated insights -->
+              <div class="insight-item-placeholder">
+                <p>Loading your personalized insights...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Widget -->
+        <div class="content-card recent-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-tag recent-tag">
+                <i data-lucide="clock"></i>
+              </div>
+              <div>
+                <h3 class="card-title">Recent Transactions</h3>
+                <p class="card-subtitle">Latest 5 recorded activities</p>
+              </div>
+            </div>
+            <a href="#transactions" class="btn-link" id="viewAllRecentBtn">
+              <span>View All</span>
+              <i data-lucide="arrow-right"></i>
+            </a>
+          </div>
+          <div class="card-body">
+            <div class="recent-list" id="recentTransactionsList">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ANALYTICS SECTION                                                       -->
+    <!-- ======================================================================= -->
+    <section id="analytics" class="page-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Spending Analytics & Visualizations</h2>
+          <p class="section-subtitle">Visual breakdowns of your expenses, cash flow balance, and historical trends.</p>
+        </div>
+        <!-- Timeframe Filter for Charts -->
+        <div class="analytics-filter-group" role="group" aria-label="Analytics Time Period">
+          <button class="btn-filter-pill active" data-period="currentMonth">This Month</button>
+          <button class="btn-filter-pill" data-period="last3Months">Last 3 Months</button>
+          <button class="btn-filter-pill" data-period="all">All Time</button>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Chart 1: Expense by Category (Doughnut) -->
+        <div class="content-card chart-card chart-card-doughnut">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-tag chart-tag-1">
+                <i data-lucide="pie-chart"></i>
+              </div>
+              <div>
+                <h3 class="card-title">Expense by Category</h3>
+                <p class="card-subtitle">Distribution of spending across categories</p>
+              </div>
+            </div>
+            <div class="chart-legend-badge" id="categoryTotalBadge">Total: ₹0</div>
+          </div>
+          <div class="card-body chart-body">
+            <div class="chart-canvas-wrapper doughnut-wrapper">
+              <canvas id="categoryChart"></canvas>
+              <div class="chart-empty-state" id="categoryChartEmpty">
+                <i data-lucide="inbox"></i>
+                <p>No expense data in this period</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Income vs Expense (Bar Chart) -->
+        <div class="content-card chart-card chart-card-bar">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-tag chart-tag-2">
+                <i data-lucide="bar-chart-3"></i>
+              </div>
+              <div>
+                <h3 class="card-title">Income vs Expenses</h3>
+                <p class="card-subtitle">Monthly cash flow comparison</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body chart-body">
+            <div class="chart-canvas-wrapper">
+              <canvas id="incomeExpenseChart"></canvas>
+              <div class="chart-empty-state" id="incomeExpenseChartEmpty">
+                <i data-lucide="bar-chart-2"></i>
+                <p>No cash flow data available</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Spending Trend (Line Chart) -->
+        <div class="content-card chart-card chart-card-line full-width-chart">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-tag chart-tag-3">
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div>
+                <h3 class="card-title">Expense Spending Trend</h3>
+                <p class="card-subtitle">Daily and cumulative expense trajectory over time</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body chart-body">
+            <div class="chart-canvas-wrapper line-wrapper">
+              <canvas id="trendChart"></canvas>
+              <div class="chart-empty-state" id="trendChartEmpty">
+                <i data-lucide="line-chart"></i>
+                <p>No trend data for the selected period</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TRANSACTIONS SECTION                                                    -->
+    <!-- ======================================================================= -->
+    <section id="transactions" class="page-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">All Transactions</h2>
+          <p class="section-subtitle">Search, filter, edit, delete, and export your complete transaction history.</p>
+        </div>
+        <div class="section-actions">
+          <button id="exportCsvBtn" class="btn btn-secondary" title="Export transactions to CSV spreadsheet">
+            <i data-lucide="download"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="openAddModalTransactionsBtn" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter and Search Toolbar Card -->
+      <div class="content-card filter-toolbar-card">
+        <div class="filter-toolbar-grid">
+          <!-- Search Input -->
+          <div class="filter-group search-group">
+            <label for="searchInput" class="filter-label">Search</label>
+            <div class="search-input-wrapper">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="searchInput" class="form-control" placeholder="Search description or category...">
+              <button id="clearSearchBtn" class="clear-input-btn hidden" title="Clear search">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Type Filter -->
+          <div class="filter-group">
+            <label for="typeFilter" class="filter-label">Type</label>
+            <select id="typeFilter" class="form-control form-select">
+              <option value="all">All Types</option>
+              <option value="income">Income (+)</option>
+              <option value="expense">Expense (-)</option>
+            </select>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="filter-group">
+            <label for="categoryFilter" class="filter-label">Category</label>
+            <select id="categoryFilter" class="form-control form-select">
+              <option value="all">All Categories</option>
+              <!-- Populated dynamically or static standard list -->
+              <optgroup label="Expense Categories">
+                <option value="Food">Food & Dining</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Transport">Transport</option>
+                <option value="Bills">Bills & Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health & Fitness</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other Expense</option>
+              </optgroup>
+              <optgroup label="Income Categories">
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Business">Business</option>
+                <option value="Investment">Investment</option>
+                <option value="Gift">Gift</option>
+                <option value="Other Income">Other Income</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Date Filter -->
+          <div class="filter-group">
+            <label for="dateFilter" class="filter-label">Date Range</label>
+            <select id="dateFilter" class="form-control form-select">
+              <option value="all">All Dates</option>
+              <option value="thisMonth" selected>This Month</option>
+              <option value="lastMonth">Last Month</option>
+              <option value="custom">Custom Range...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Custom Date Range Row (Hidden by default) -->
+        <div class="custom-date-row hidden" id="customDateRow">
+          <div class="custom-date-group">
+            <label for="startDateInput" class="filter-label">Start Date</label>
+            <input type="date" id="startDateInput" class="form-control">
+          </div>
+          <div class="custom-date-group">
+            <label for="endDateInput" class="filter-label">End Date</label>
+            <input type="date" id="endDateInput" class="form-control">
+          </div>
+          <button id="applyCustomDateBtn" class="btn btn-secondary btn-sm">Apply</button>
+        </div>
+
+        <!-- Filter Status & Reset Action -->
+        <div class="filter-meta-bar">
+          <div class="filter-count-badge" id="filterCountBadge">
+            Showing <strong id="visibleTxnCount">0</strong> of <span id="totalTxnCount">0</span> transactions
+          </div>
+          <button id="resetFiltersBtn" class="btn-text" title="Reset all search filters">
+            <i data-lucide="rotate-ccw"></i> Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Transactions List / Table Card -->
+      <div class="content-card table-card">
+        <div class="table-responsive">
+          <table class="transactions-table" id="transactionsTable">
+            <thead>
+              <tr>
+                <th scope="col" class="th-date">Date</th>
+                <th scope="col" class="th-desc">Description</th>
+                <th scope="col" class="th-category">Category</th>
+                <th scope="col" class="th-type">Type</th>
+                <th scope="col" class="th-amount">Amount</th>
+                <th scope="col" class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <!-- Transactions injected here by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List View -->
+        <div class="transactions-mobile-cards" id="transactionsMobileCards">
+          <!-- Mobile items injected here by JS -->
+        </div>
+
+        <!-- Empty State Container -->
+        <div class="table-empty-state hidden" id="transactionsEmptyState">
+          <div class="empty-icon-circle">
+            <i data-lucide="receipt"></i>
+          </div>
+          <h3 class="empty-title">No transactions found</h3>
+          <p class="empty-text">Start tracking your money by adding your first transaction, or adjust your active search filters.</p>
+          <button id="emptyAddTxnBtn" class="btn btn-primary">
+            <i data-lucide="plus"></i> Add Transaction
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS                                                                    -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. ADD / EDIT TRANSACTION MODAL -->
+  <div class="modal-backdrop" id="transactionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon-badge" id="modalIconBadge">
+              <i data-lucide="plus-circle" id="modalHeaderIcon"></i>
+            </div>
+            <div>
+              <h3 class="modal-title" id="modalTitle">Add Transaction</h3>
+              <p class="modal-subtitle" id="modalSubtitle">Enter details to record a new income or expense</p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="closeTransactionModalBtn" aria-label="Close dialog">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form id="transactionForm" novalidate>
+          <input type="hidden" id="editTransactionId" value="">
+
+          <div class="modal-body">
+            <!-- Inline Error Banner -->
+            <div class="form-error-banner hidden" id="formErrorBanner">
+              <i data-lucide="alert-circle"></i>
+              <span id="formErrorMessage">Please fix errors below.</span>
+            </div>
+
+            <!-- Transaction Type Toggle -->
+            <div class="form-group">
+              <label class="form-label">Transaction Type <span class="required">*</span></label>
+              <div class="type-segmented-control" role="radiogroup" aria-label="Transaction Type">
+                <button type="button" class="segment-btn active-expense" id="typeExpenseBtn" data-type="expense" aria-checked="true" role="radio">
+                  <i data-lucide="arrow-up-right"></i>
+                  <span>Expense</span>
+                </button>
+                <button type="button" class="segment-btn" id="typeIncomeBtn" data-type="income" aria-checked="false" role="radio">
+                  <i data-lucide="arrow-down-left"></i>
+                  <span>Income</span>
+                </button>
+              </div>
+              <input type="hidden" id="transactionType" value="expense">
+            </div>
+
+            <!-- Amount Input -->
+            <div class="form-group">
+              <label for="transactionAmount" class="form-label">Amount (₹) <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="transactionAmount" class="form-control form-control-lg" placeholder="0.00" min="0.01" step="any" required>
+              </div>
+              <span class="field-error" id="amountError"></span>
+            </div>
+
+            <!-- Category Select -->
+            <div class="form-group">
+              <label for="transactionCategory" class="form-label">Category <span class="required">*</span></label>
+              <select id="transactionCategory" class="form-control form-select" required>
+                <!-- Dynamically populated based on Type -->
+              </select>
+              <span class="field-error" id="categoryError"></span>
+            </div>
+
+            <!-- Description Input -->
+            <div class="form-group">
+              <label for="transactionDescription" class="form-label">Description <span class="optional">(Optional)</span></label>
+              <input type="text" id="transactionDescription" class="form-control" placeholder="e.g. Grocery store, Salary payout, Electricity bill" maxlength="100">
+              <span class="field-help">Maximum 100 characters</span>
+            </div>
+
+            <!-- Date Picker Input -->
+            <div class="form-group">
+              <label for="transactionDate" class="form-label">Date <span class="required">*</span></label>
+              <input type="date" id="transactionDate" class="form-control" required>
+              <span class="field-error" id="dateError"></span>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelTransactionModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveTransactionSubmitBtn">
+              <i data-lucide="check"></i>
+              <span id="submitBtnText">Add Transaction</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SET MONTHLY BUDGET MODAL -->
+  <div class="modal-backdrop" id="budgetModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon-badge budget-badge-icon">
+              <i data-lucide="target"></i>
+            </div>
+            <div>
+              <h3 class="modal-title" id="budgetModalTitle">Monthly Budget</h3>
+              <p class="modal-subtitle">Set your spending ceiling for <span id="budgetModalMonthName">this month</span></p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="closeBudgetModalBtn" aria-label="Close dialog">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <form id="budgetForm" novalidate>
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="budgetAmountInput" class="form-label">Monthly Spending Limit (₹) <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="budgetAmountInput" class="form-control form-control-lg" placeholder="25000" min="100" step="100" required>
+              </div>
+              <span class="field-error" id="budgetError"></span>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="form-group">
+              <label class="form-label text-xs">Quick Presets</label>
+              <div class="budget-presets-grid">
+                <button type="button" class="btn-preset" data-preset="15000">₹15,000</button>
+                <button type="button" class="btn-preset" data-preset="25000">₹25,000</button>
+                <button type="button" class="btn-preset" data-preset="50000">₹50,000</button>
+                <button type="button" class="btn-preset" data-preset="75000">₹75,000</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelBudgetModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="save"></i>
+              <span>Save Budget</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="deleteModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon-badge delete-badge-icon">
+              <i data-lucide="trash-2"></i>
+            </div>
+            <div>
+              <h3 class="modal-title" id="deleteModalTitle">Delete Transaction</h3>
+              <p class="modal-subtitle">This action cannot be undone</p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="closeDeleteModalBtn" aria-label="Close dialog">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="delete-confirmation-text">Are you sure you want to permanently delete this transaction?</p>
+          <div class="delete-preview-box" id="deletePreviewBox">
+            <span class="preview-desc" id="deletePreviewDesc">Grocery shopping</span>
+            <span class="preview-amount" id="deletePreviewAmount">₹1,200</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelDeleteModalBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+            <i data-lucide="trash-2"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER                                              -->
+  <!-- ========================================================================= -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT APPLICATION SCRIPT                                             -->
+  <!-- ========================================================================= -->
+  <script src="./js/app.js"></script>
+</body>
+</html>
